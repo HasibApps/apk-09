@@ -120,6 +120,31 @@ jobs:
             echo "| Cert SHA-256 | \`$SHA256_PRETTY\` |"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Sanity-check APK contents (version + Room/Compose code present)
+        run: |
+          set -euo pipefail
+
+          AAPT2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n1)
+          "$AAPT2" dump badging "$APK_NAME" | grep -E "^(package|application-label|sdkVersion|targetSdkVersion)" || true
+
+          BADGING=$("$AAPT2" dump badging "$APK_NAME")
+          echo "$BADGING" | grep -q "versionCode='${VERSION_CODE}'" \
+            || { echo "::error::APK versionCode is not ${VERSION_CODE}"; exit 1; }
+          echo "$BADGING" | grep -q "versionName='${VERSION_NAME}'" \
+            || { echo "::error::APK versionName is not ${VERSION_NAME}"; exit 1; }
+
+          rm -rf dexcheck && mkdir dexcheck
+          unzip -q -o "$APK_NAME" 'classes*.dex' -d dexcheck
+          for SYMBOL in AppDatabase_Impl BookmarkDao_Impl FirestoreSyncRepository; do
+            if grep -a -q "$SYMBOL" dexcheck/*.dex; then
+              echo "✔ found generated class in dex: $SYMBOL"
+            else
+              echo "::error::missing $SYMBOL in dex — KSP/Room code generation did not run"
+              exit 1
+            fi
+          done
+          rm -rf dexcheck
+
       - name: Write release notes
         env:
           APK_BYTES: ${{ steps.sig.outputs.apk_bytes }}
