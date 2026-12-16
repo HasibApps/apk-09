@@ -130,7 +130,7 @@ class ShareOverlayActivity : ComponentActivity() {
                     onSaved = {
                         Toast.makeText(
                             this@ShareOverlayActivity,
-                            "Saved to Link Organizer!",
+                            "Saved to LinkVault Pro!",
                             Toast.LENGTH_SHORT
                         ).show()
                         finish()
@@ -296,7 +296,7 @@ private fun ShareOverlaySheet(
 
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Save to Link Organizer",
+                                text = "Save to LinkVault Pro",
                                 fontSize = 17.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface

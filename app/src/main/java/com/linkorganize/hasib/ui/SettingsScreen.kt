@@ -72,6 +72,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.linkorganize.hasib.R
 import com.linkorganize.hasib.ui.components.rememberGoogleDriveAuthController
 import com.linkorganize.hasib.ui.theme.BluePrimary
+import com.linkorganize.hasib.BuildConfig
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -608,13 +609,13 @@ fun SettingsScreen(
 
                     Column {
                         Text(
-                            text = "Link Organizer",
+                            text = "LinkVault Pro",
                             fontSize = 16.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "Created by HASIB BRO • Version 1.0",
+                            text = "Created by HASIB BRO • v${BuildConfig.VERSION_NAME}",
                             fontSize = 13.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                         )
