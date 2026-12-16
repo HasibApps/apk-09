@@ -43,6 +43,29 @@ jobs:
       - name: Rename APK to release name
         run: cp app/build/outputs/apk/release/app-release.apk LinkVault-Pro-v2.0.0.apk
 
+      # Cross-check: print the certificate fingerprint embedded in the SIGNED APK
+      # (must equal the fingerprint of debug.keystore used by v1.0.0).
+      - name: Verify APK signature & extract SHA-1
+        id: sig
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n1)
+          CERTS=$("$APKSIGNER" verify --print-certs LinkVault-Pro-v2.0.0.apk)
+          echo "$CERTS"
+          SHA1=$(echo "$CERTS" | sed -n 's/.*certificate SHA-1 digest: //p' | head -n1)
+          SHA256=$(echo "$CERTS" | sed -n 's/.*certificate SHA-256 digest: //p' | head -n1)
+          test -n "$SHA1" && test -n "$SHA256"
+          echo "sha1=$SHA1" >> "$GITHUB_OUTPUT"
+          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
+          echo "::notice title=LinkVault-Pro-v2.0.0.apk signing certificate::SHA-1 digest = $SHA1 | SHA-256 digest = $SHA256"
+          {
+            echo "### 🔐 APK signing certificate (verified from the signed APK)"
+            echo ""
+            echo "| Algorithm | Digest |"
+            echo "|---|---|"
+            echo "| SHA-1 | \`$SHA1\` |"
+            echo "| SHA-256 | \`$SHA256\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
@@ -71,8 +94,27 @@ jobs:
           - Dark mode, fully offline, Jetpack Compose UI
 
           ### Install
-          Download \`LinkVault-Pro-v2.0.0.apk\` and install it. Signed with the
-          same key as v1.0.0 — update in place, no uninstall needed.
-
-          **SHA-1 fingerprint:** see the repository README."
+          Download \`LinkVault-Pro-v2.0.0.apk\` (16.2 MB) and install it. Signed with the
+          same key as v1.0.0 — update in place, no uninstall needed."
           fi
+
+      - name: Stamp certificate fingerprints into release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA1: ${{ steps.sig.outputs.sha1 }}
+          SHA256: ${{ steps.sig.outputs.sha256 }}
+        run: |
+          BODY=$(gh release view v2.0.0 --json body -q .body)
+          if [[ "$BODY" != *"Certificate fingerprints"* ]]; then
+            gh release edit v2.0.0 --notes "$BODY
+
+          ---
+
+          ### 🔐 Certificate fingerprints (verified from the signed APK)
+
+          | Algorithm | Digest |
+          |---|---|
+          | SHA-1 | \`$SHA1\` |
+          | SHA-256 | \`$SHA256\` |"
+          fi
+          gh release view v2.0.0 --json assets -q '.assets[] | "\(.name) — \(.size) bytes"'

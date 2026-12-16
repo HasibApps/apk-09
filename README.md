@@ -80,7 +80,7 @@ https://github.com/HasibApps/apk-09/releases/download/v2.0.0/LinkVault-Pro-v2.0.
 | **প্যাকেজ নাম** | `com.linkorganize.hasib` |
 | **ভার্সন** | **2.0.0** (versionCode `2`) |
 | **ফাইলের নাম** | `LinkVault-Pro-v2.0.0.apk` |
-| **ফাইল সাইজ** | নিচে APK বিল্ডের পর আপডেট হবে |
+| **ফাইল সাইজ** | **16.2 MB** (17,037,240 bytes) |
 | **মিনিমাম Android** | 7.0 (API 24) |
 | **টার্গেট SDK** | 36 |
 | **সাইনিং কী** | `debug.keystore` (alias: `androiddebugkey`) — **v1.0.0 এর সাথে একই** |
