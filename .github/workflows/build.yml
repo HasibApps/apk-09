@@ -1,0 +1,77 @@
+name: Build & Release APK (v2.0.0)
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle 9.3.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+
+      # Signed with the SAME keystore that signed v1.0.0 (debug.keystore),
+      # so v2.0.0 installs as an in-place update (no uninstall required).
+      - name: Build signed release APK
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/debug.keystore
+          STORE_PASSWORD: android
+          KEY_ALIAS: androiddebugkey
+          KEY_PASSWORD: android
+        run: gradle assembleRelease --stacktrace
+
+      - name: Rename APK to release name
+        run: cp app/build/outputs/apk/release/app-release.apk LinkVault-Pro-v2.0.0.apk
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LinkVault-Pro-v2.0.0
+          path: LinkVault-Pro-v2.0.0.apk
+
+      - name: Create / update GitHub Release v2.0.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v2.0.0 >/dev/null 2>&1; then
+            gh release upload v2.0.0 LinkVault-Pro-v2.0.0.apk --clobber
+          else
+            gh release create v2.0.0 LinkVault-Pro-v2.0.0.apk \
+              --title "LinkVault Pro v2.0.0" \
+              --latest \
+              --notes "## LinkVault Pro v2.0.0
+
+          Smart link organizer for YouTube, Facebook, TikTok, Instagram and the open web.
+
+          ### Highlights
+          - Save links from any app with the Android share sheet
+          - Automatic title, thumbnail and metadata parsing
+          - Collections, favorites, tags, notes and powerful sorting/search
+          - JSON + Google Drive backup & restore
+          - Dark mode, fully offline, Jetpack Compose UI
+
+          ### Install
+          Download \`LinkVault-Pro-v2.0.0.apk\` and install it. Signed with the
+          same key as v1.0.0 — update in place, no uninstall needed.
+
+          **SHA-1 fingerprint:** see the repository README."
+          fi

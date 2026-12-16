@@ -1,0 +1,6 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:padding="32dp" android:background="@drawable/bg_blue">
+<ImageView android:layout_width="220dp" android:layout_height="220dp" android:src="@drawable/logo" android:background="@drawable/bg_card" android:padding="16dp"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:paddingTop="24dp" android:text="Link Organizer" android:textSize="32sp" android:textStyle="bold" android:textColor="#FFFFFF"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:paddingTop="8dp" android:paddingBottom="48dp" android:text="Save · Organize · Backup" android:textColor="#FFE082"/>
+<Button android:id="@+id/google" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:text="Continue with Google" android:textAllCaps="false" android:textSize="17sp" android:textColor="#0D47A1" android:background="@drawable/bg_card"/>
+</LinearLayout>
