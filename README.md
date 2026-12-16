@@ -121,7 +121,7 @@ https://github.com/HasibApps/apk-09/releases/download/v3.0.0/LinkVault-Pro-v3.0.
 | **সাইনিং কী** | `debug.keystore` — alias `androiddebugkey` (**v1.0.0 / v2.0.0-এর হুবহু একই কী**) |
 | **সার্টিফিকেট SHA-1** | `64:C8:DC:58:A1:C3:06:C2:5C:81:DE:1A:1C:FB:3F:87:DF:77:8F:BD` |
 | **সার্টিফিকেট SHA-256** | `55:3A:37:70:78:94:05:12:9C:AD:E8:7A:17:3C:D4:0A:21:D1:7D:A0:1C:75:3F:B3:62:9F:3D:41:1B:FE:F8:3C` |
-| **APK SHA-256** | `a277489535d1f41abd8063352bf93d7bacab1852aa9700f1a924c260f68e2519` |
+| **APK SHA-256** | `0cff4e7618b9cbd871067bb0da82792063e5f7bae20f18c9d83415845d4f21bd` |
 | **সিগনেচার স্কিম** | v1 (JAR) + v2 (APK Signature Scheme v2) + v3 |
 | **বিল্ড সিস্টেম** | GitHub Actions — `Build & Release APK (v3.0.0)` |
 | **রিলিজ তারিখ** | 2026-12-16 |
@@ -129,7 +129,7 @@ https://github.com/HasibApps/apk-09/releases/download/v3.0.0/LinkVault-Pro-v3.0.
 > 🔎 **APK যাচাই করুন:**
 > ```bash
 > sha256sum LinkVault-Pro-v3.0.0.apk
-> # a277489535d1f41abd8063352bf93d7bacab1852aa9700f1a924c260f68e2519
+> # 0cff4e7618b9cbd871067bb0da82792063e5f7bae20f18c9d83415845d4f21bd
 >
 > apksigner verify --print-certs LinkVault-Pro-v3.0.0.apk
 > # Signer #1 certificate SHA-1 digest: 64c8dc58a1c306c25c81de1a1cfb3f87df778fbd
