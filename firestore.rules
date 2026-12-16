@@ -1,0 +1,161 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidBookmark(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 500 &&
+             data.url is string &&
+             data.url.size() >= 1 &&
+             data.url.size() <= 2048 &&
+             data.domain is string &&
+             data.domain.size() <= 255 &&
+             data.thumbnailUrl is string &&
+             data.thumbnailUrl.size() <= 2048 &&
+             data.type is string &&
+             data.type in ['VIDEO', 'LINK', 'IMAGE', 'FILE'] &&
+             (!('collectionName' in data) || data.collectionName == null || (data.collectionName is string && data.collectionName.size() <= 120)) &&
+             data.favorite is bool &&
+             data.tags is string &&
+             data.tags.size() <= 500 &&
+             data.displayDate is string &&
+             data.displayDate.size() <= 64 &&
+             data.notes is string &&
+             data.notes.size() <= 2000 &&
+             data.manualOrder is int &&
+             data.manualOrder >= 0 &&
+             data.manualOrder <= 1000000 &&
+             data.clientCreatedAt is int &&
+             data.clientCreatedAt >= 0 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidCollection(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 120 &&
+             data.iconName is string &&
+             data.iconName.size() <= 60 &&
+             data.colorHex is string &&
+             data.colorHex.size() <= 20 &&
+             data.clientCreatedAt is int &&
+             data.clientCreatedAt >= 0 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/bookmarks/{bookmarkId} {
+      allow get: if isOwner(userId) && isValidId(bookmarkId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(bookmarkId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'url', 'domain', 'thumbnailUrl', 'type',
+                         'favorite', 'tags', 'displayDate', 'notes', 'manualOrder',
+                         'clientCreatedAt', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'url', 'domain', 'thumbnailUrl', 'type',
+                         'collectionName', 'favorite', 'tags', 'displayDate', 'notes',
+                         'manualOrder', 'clientCreatedAt', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidBookmark(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(bookmarkId) &&
+                       isValidBookmark(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().clientCreatedAt == existing().clientCreatedAt &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'url', 'domain', 'thumbnailUrl', 'type',
+                         'collectionName', 'favorite', 'tags', 'displayDate', 'notes',
+                         'manualOrder', 'clientCreatedAt', 'createdAt', 'updatedAt'
+                       ]) &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'url', 'domain', 'thumbnailUrl', 'type',
+                           'collectionName', 'favorite', 'tags', 'displayDate',
+                           'notes', 'manualOrder', 'updatedAt'
+                         ]) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['collectionName', 'updatedAt']) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['favorite', 'updatedAt']) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'thumbnailUrl', 'collectionName', 'updatedAt'])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(bookmarkId);
+    }
+
+    match /users/{userId}/collections/{collectionId} {
+      allow get: if isOwner(userId) && isValidId(collectionId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(collectionId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'iconName', 'colorHex',
+                         'clientCreatedAt', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'iconName', 'colorHex',
+                         'clientCreatedAt', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidCollection(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(collectionId) &&
+                       isValidCollection(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().clientCreatedAt == existing().clientCreatedAt &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'iconName', 'colorHex',
+                         'clientCreatedAt', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'iconName', 'colorHex', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(collectionId);
+    }
+  }
+}
