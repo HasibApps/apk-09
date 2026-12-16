@@ -1,0 +1,26 @@
+*.iml
+.gradle
+.kotlin
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+.env
+*-debug.log
+
+# The sign keystore (debug.keystore) IS tracked on purpose: it is the public
+# v1.0.0 / v2.0.0 signing key and GitHub Actions needs it to produce an
+# in-place-updatable release.
+# Build outputs
+app/build/
+LinkVault-Pro-*.apk
+LinkVault-Pro-*.apk.sha256

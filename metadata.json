@@ -1,0 +1,6 @@
+{
+  "name": "Link Organizer",
+  "description": "Organize social media and web links from YouTube, Facebook, Instagram, TikTok, and web with smart metadata parsing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
